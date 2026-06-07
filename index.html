@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>學測單字例句記憶小幫手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .highlight-word {
+            color: #dc2626 !important;
+            font-weight: 700 !important;
+        }
+        .green-explanation {
+            color: #047857 !important;
+            font-weight: 700 !important;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen flex flex-col justify-between font-sans">
+
+    <header class="bg-white shadow-sm border-b border-gray-200 py-6 px-4 mb-8">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800">學測單字例句記憶小幫手</h1>
+                <p class="text-sm text-gray-500 mt-1">智慧分析與高階例句互動系統</p>
+            </div>
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 w-full sm:w-auto text-center sm:text-left">
+                <p id="fileName" class="text-blue-700 text-sm font-semibold">當前載入: split_3-3_20251014134624.pdf (已成功擷取並生成 30 個重點單字)</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow flex items-center justify-center px-4 mb-12">
+        <div class="w-full max-w-2xl bg-white rounded-2xl shadow-xl border border-gray-100 p-6 md:p-8 transition-all duration-300 transform">
+            
+            <div class="text-center pb-6 border-b border-gray-100">
+                <h2 id="wordTitle" class="text-5xl font-black tracking-wide text-red-600 mb-3">Loading...</h2>
+                <p id="wordMeaning" class="text-xl font-medium text-gray-600">詞性與翻譯</p>
+            </div>
+
+            <div class="mt-6 space-y-4">
+                <details id="details1" class="group bg-blue-50 rounded-xl border border-blue-100 overflow-hidden transition-all duration-200">
+                    <summary class="list-none flex justify-between items-center p-4 font-semibold text-blue-900 cursor-pointer select-none">
+                        <span>例句 1 (學測級別)</span>
+                        <span class="transition group-open:rotate-180">▼</span>
+                    </summary>
+                    <div class="p-4 bg-white border-t border-blue-100 space-y-2">
+                        <p id="sentence1" class="text-lg text-gray-800 leading-relaxed"></p>
+                        <p id="explanation1" class="green-explanation text-base pt-1"></p>
+                    </div>
+                </details>
+
+                <details id="details2" class="group bg-purple-50 rounded-xl border border-purple-100 overflow-hidden transition-all duration-200">
+                    <summary class="list-none flex justify-between items-center p-4 font-semibold text-purple-900 cursor-pointer select-none">
+                        <span>例句 2 (學測級別)</span>
+                        <span class="transition group-open:rotate-180">▼</span>
+                    </summary>
+                    <div class="p-4 bg-white border-t border-purple-100 space-y-2">
+                        <p id="sentence2" class="text-lg text-gray-800 leading-relaxed"></p>
+                        <p id="explanation2" class="green-explanation text-base pt-1"></p>
+                    </div>
+                </details>
+
+                <details id="details3" class="group bg-amber-50 rounded-xl border border-amber-100 overflow-hidden transition-all duration-200">
+                    <summary class="list-none flex justify-between items-center p-4 font-semibold text-amber-900 cursor-pointer select-none">
+                        <span>例句 3 (學測級別)</span>
+                        <span class="transition group-open:rotate-180">▼</span>
+                    </summary>
+                    <div class="p-4 bg-white border-t border-amber-100 space-y-2">
+                        <p id="sentence3" class="text-lg text-gray-800 leading-relaxed"></p>
+                        <p id="explanation3" class="green-explanation text-base pt-1"></p>
+                    </div>
+                </details>
+            </div>
+
+            <div class="mt-8 flex justify-center">
+                <button onclick="nextWord()" class="px-8 py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-md transition-colors duration-200 flex items-center gap-2">
+                    <span>下一個單字</span>
+                    <span>➔</span>
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="text-center py-4 text-xs text-gray-400 border-t border-gray-200 bg-white">
+        © 2026 英文單字例句學習大師Gem-0605. All rights reserved.
+    </footer>
+
+    <script>
+        // 硬編碼 30 個精選單字與學測難度無逗號例句陣列
+        const vocabulary = [
+            {
+                "word": "mean",
+                "meaning": "adj. 刻薄的；凶惡的",
+                "sentence1": "The mean boss always yells at his staff and forces everyone to finish tasks without any rest",
+                "explanation1": "這位刻薄的老闆總是對員工大吼大叫並強迫每個人在沒有任何休息的情況下完成任務。",
+                "sentence2": "Nobody wanted to play with the mean boy because he liked to break other people's toys",
+                "explanation2": "沒有人想和那個刻薄的男孩玩因為他喜歡弄壞別人的玩具。",
+                "sentence3": "You should not be mean to animals since they also have feelings just like humans do",
+                "explanation3": "你不應該對動物那麼刻薄因為牠們也和人類一樣有感情。"
+            },
+            {
+                "word": "seldom",
+                "meaning": "adv. 很少；鮮少",
+                "sentence1": "The busy doctor seldom has time to share regular meals with his beloved family members",
+                "explanation1": "這位忙碌的醫生鮮少有時間與他摯愛的家人共享規律的餐點。",
+                "sentence2": "Supermarkets in this small quiet town seldom open after midnight because everyone sleeps early",
+                "explanation2": "這座安靜小鎮上的超市在午夜之後很少營業因為大家都早睡。",
+                "sentence3": "Hardworking students seldom fail important exams if they prepare well every single day",
+                "explanation3": "努力用功的學生如果每天都做好充分準備就很少在重要考試中不及格。"
+            },
+            {
+                "word": "break",
+                "meaning": "n. 休息",
+                "sentence1": "The tired workers sat under the tall green tree to take a short break after working for hours",
+                "explanation1": "疲憊的工人們在工作數個小時後坐在那棵高大的綠樹下進行短暫的休息。",
+                "sentence2": "Let us take a break now so that we can regain our full energy for the upcoming challenge",
+                "explanation2": "讓我們現在休息一下好讓我們能夠為即將到來的挑戰重新獲得充足的能量。",
+                "sentence3": "A dynamic coffee break often helps employees focus better on their complicated design tasks",
+                "explanation3": "一場充滿活力的咖啡休息時間通常能幫助員工更好地專注於他們複雜的設計任務上。"
+            },
+            {
+                "word": "hard",
+                "meaning": "adv. 努力地；辛苦地",
+                "sentence1": "The young athlete practiced hard every afternoon to win the gold medal for his team",
+                "explanation1": "這位年輕的運動員每天下午都努力地練習以期為他的團隊贏得金牌。",
+                "sentence2": "Farmers work hard in the large corn fields despite the extremely hot summer weather",
+                "explanation2": "儘管夏天天氣極其炎熱農夫們依然在寬廣的玉米田裡辛苦地工作。",
+                "sentence3": "You must study hard if you want to enter a top university in Taiwan next year",
+                "explanation3": "如果你明年想進入台灣的頂尖大學你就必須努力地讀書。"
+            },
+            {
+                "word": "treat",
+                "meaning": "v. 對待；對付",
+                "sentence1": "Good leaders always treat their team members with great respect and absolute fairness",
+                "explanation1": "優秀的領導者總是帶著極大的尊重與絕對的公平來對待他們的團隊成員。",
+                "sentence2": "We must learn how to treat wild animals kindly instead of hunting them for fun",
+                "explanation2": "我們必須學習如何仁慈地對待野生動物而不是為了好玩而獵殺牠們。",
+                "sentence3": "The local hospital will treat any poor patient without charging them huge amounts of money",
+                "explanation3": "這家在地醫院會對待並治療任何貧窮的病患而不收取他們巨額的費用。"
+            },
+            {
+                "word": "share",
+                "meaning": "v. 分享",
+                "sentence1": "Kind children always share their delicious fruit and sweet snacks with their close classmates",
+                "explanation1": "善良的孩子總是會與他們親密的同學分享自己美味的水果和甜點零食。",
+                "sentence2": "The smart teacher asked the students to share their personal dreams with the whole class",
+                "explanation2": "這位聰明的老師要求學生們與全班同學分享他們個人的夢想。",
+                "sentence3": "You can use this useful online platform to share your beautiful travel photos with global users",
+                "explanation3": "你可以使用這個有用的線上平台來與全球的使用者分享你美麗的旅遊照片。"
+            },
+            {
+                "word": "weak",
+                "meaning": "adj. 虛弱的；弱的",
+                "sentence1": "The old horse became weak because the cruel owner never provided enough fresh grass",
+                "explanation1": "這匹老馬變得十分虛弱因為殘忍的主人從不提供足夠的新鮮牧草。",
+                "sentence2": "After suffering from a terrible flu for an entire week her physical body felt extremely weak",
+                "explanation2": "在遭受了整整一週的嚴重流感折磨之後她的身體感到極其虛弱。",
+                "sentence3": "The bridge collapsed during the storm because its basic wooden structure was too weak",
+                "explanation3": "這座橋樑在暴風雨中倒塌了因為其基本的木製結構實在太虛弱不穩固。"
+            },
+            {
+                "word": "owner",
+                "meaning": "n. 擁有者；主人",
+                "sentence1": "The proud owner of the grand mansion welcomed all the special guests at the front gate",
+                "explanation1": "這棟豪宅的驕傲主人在正門口迎接了所有特別的貴賓。",
+                "sentence2": "The responsible dog owner takes his pet for a long walk in the park every single morning",
+                "explanation2": "這位負責任的狗主人每天清晨都會帶他的寵物到公園裡散步很久。",
+                "sentence3": "Police officers are trying hard to find the real owner of this expensive black leather bag",
+                "explanation3": "警官們正努力尋找這個昂貴黑色皮革包包的真正擁有者。"
+            },
+            {
+                "word": "produce",
+                "meaning": "v. 生產；製造",
+                "sentence1": "This modern factory can produce thousands of high-tech smartphones within a single working day",
+                "explanation1": "這家現代化的工廠能夠在一個工作天之內生產數千支高科技智慧型手機。",
+                "sentence2": "Healthy hens on this organic farm produce fresh eggs every morning for local residents",
+                "explanation2": "這座有機農場上的健康母雞每天早上為當地居民生產新鮮的雞蛋。",
+                "sentence3": "Green plants need bright sunlight to produce their own food through a natural chemical process",
+                "explanation3": "綠色植物需要明亮的陽光來透過天然的化學過程生產自己的食物。"
+            },
+            {
+                "word": "dirty",
+                "meaning": "adj. 髒的",
+                "sentence1": "The active boys came back home with dirty shirts after playing soccer in the muddy field",
+                "explanation1": "活潑的男孩們在泥濘的場地上踢完足球後穿著髒的襯衫回到了家。",
+                "sentence2": "You should never drink water from that dirty river because it contains dangerous bacteria",
+                "explanation2": "你絕不應該飲用那條髒河流裡的水因為它含有危險的細菌。",
+                "sentence3": "Please put those dirty dishes into the kitchen sink and wash them immediately with soap",
+                "explanation3": "請把那些髒的盤子放進廚房水槽並立刻用肥皂清洗乾淨。"
+            },
+            {
+                "word": "without",
+                "meaning": "prep. 沒有；無",
+                "sentence1": "The lost travelers had to walk through the dark desert without any map or water supply",
+                "explanation1": "迷路的旅行者們不得不走過黑暗的沙漠而沒有任何地圖或水資源供應。",
+                "sentence2": "No student can pass the final exam without making a great amount of serious effort",
+                "explanation2": "沒有任何學生可以通過期末考而不用付出巨大的認真努力。",
+                "sentence3": "The poor family lived in an old house without electricity or clean running water for years",
+                "explanation3": "這個可憐的家庭在一間沒有電也沒有乾淨自來水的老房子裡生活了多年。"
+            },
+            {
+                "word": "over",
+                "meaning": "prep. 超過",
+                "sentence1": "The successful movie has already made over ten million dollars in its first weekend",
+                "explanation1": "這部成功的電影在上映的第一個週末就已經賺取了超過一千萬美元。",
+                "sentence2": "Drivers must not drive over sixty miles per hour on this dangerous mountain road",
+                "explanation2": "駕駛們在這條危險的山路上行駛速度絕不能超過每小時六十英哩。",
+                "sentence3": "The dedicated teacher has spent over twenty years educating young students in this village",
+                "explanation3": "這位奉獻的老師已經花了超過二十年的時間在這個村莊教育年輕的學生。"
+            },
+            {
+                "word": "hen",
+                "meaning": "n. 母雞",
+                "sentence1": "The noisy hen ran around the farmyard after laying a very large brown egg",
+                "explanation1": "那隻吵鬧的母雞在產下一顆非常大的褐色蛋後在農場庭院裡到處亂跑。",
+                "sentence2": "The little farm boy protects the small hen from wild foxes during the dark night",
+                "explanation2": "小農場男孩在黑夜中保護著那隻小母雞免受野生狐狸的侵害。",
+                "sentence3": "We watched a proud hen leading her yellow chicks across the green grass yesterday",
+                "explanation3": "我們昨天看著一隻驕傲的母雞帶領著她的黃色小雞穿過綠色的草地。"
+            },
+            {
+                "word": "make",
+                "meaning": "v. 要...做；使...",
+                "sentence1": "The strict law will make all car drivers wear seat belts for basic traffic safety",
+                "explanation1": "這項嚴格的法律將會要所有汽車駕駛為了基本的交通安全而繫上安全帶。",
+                "sentence2": "The sad romantic movie always makes the sensitive audience cry throughout the entire show",
+                "explanation2": "這部悲傷的浪漫電影總是使敏感的觀眾在整場放映過程中哭泣。",
+                "sentence3": "Good lifestyle habits like morning exercise can make you healthy and full of energy",
+                "explanation3": "晨間運動等良好的生活習慣可以使你保持健康並充滿活力。"
+            },
+            {
+                "word": "well",
+                "meaning": "adv. 好地",
+                "sentence1": "The professional piano player performed well and received loud applause from the audience",
+                "explanation1": "這位專業的鋼琴家表現得很好並獲得了現場觀眾熱烈的掌聲。",
+                "sentence2": "You must listen well to the safety instructions before you start operating the heavy machine",
+                "explanation2": "在你開始操作這台重型機器之前你必須好好地聆聽安全指示。",
+                "sentence3": "The smart students prepared well for the speech contest and won the first prize easily",
+                "explanation3": "那些聰明的學生為演講比賽準備得很好並輕鬆地贏得了第一名。"
+            },
+            {
+                "word": "take down",
+                "meaning": "v. phr. 使某人垮台；拆除",
+                "sentence1": "Angry citizens gathered in front of the city hall to take down the corrupt politician",
+                "explanation1": "憤怒的公民們聚集在市政廳前想要使那位腐敗的政治人物垮台。",
+                "sentence2": "Workers used huge heavy machines to take down the dangerous old apartment block yesterday",
+                "explanation2": "工人們昨天使用巨大且沉重的機器拆除了那棟危險的老舊公寓大樓。",
+                "sentence3": "The brilliant young lawyer found enough solid evidence to take down the criminal empire",
+                "explanation3": "這位才華橫溢的年輕律師找到了足夠的鐵證來使那個犯罪帝國垮台。"
+            },
+            {
+                "word": "seldom",
+                "meaning": "adv. 很少（進階學測應用）",
+                "sentence1": "People who live in modern crowded cities seldom experience the beauty of a clear starry night",
+                "explanation1": "居住在現代擁擠城市中的人們很少能體驗到晴朗星空的美麗。",
+                "sentence2": "The quiet teenager seldom expresses his inner thoughts unless his parents ask him directly",
+                "explanation2": "這位安靜的青少年很少表達他的內心想法除非他的父母直接詢問他。",
+                "sentence3": "Wild animals seldom attack human beings unless they feel extremely threatened in their nature",
+                "explanation3": "野生動物很少攻擊人類除非牠們在自然環境中感到極度受到威脅。"
+            },
+            {
+                "word": "mean",
+                "meaning": "adj. 惡毒的（詞義深化）",
+                "sentence1": "Publishing mean comments on social media platforms can cause serious psychological harm to teenagers",
+                "explanation1": "在社群媒體平台上發布惡毒的評論會對青少年造成嚴重的心理傷害。",
+                "sentence2": "The mean stepmother forced the poor girl to clean the whole house every day",
+                "explanation2": "那個惡毒的繼母每天強迫這個可憐的女孩打掃整間房子。",
+                "sentence3": "It is mean to laugh at people who are struggling with difficult physical disabilities",
+                "explanation3": "嘲笑那些正在與困難的身體殘疾作鬥爭的人是極其惡毒刻薄的行為。"
+            },
+            {
+                "word": "owner",
+                "meaning": "n. 物主（產權應用）",
+                "sentence1": "The legal owner of the stolen vehicle finally retrieved his car from the police station",
+                "explanation1": "那輛被盜車輛的法定物主終於在警察局領回了他的汽車。",
+                "sentence2": "Every small business owner must pay taxes to the government according to national laws",
+                "explanation2": "每個小企業的主人或物主都必須根據國家法律向政府繳納稅款。",
+                "sentence3": "The original owner of this famous painting remains unknown to the art museum experts",
+                "explanation3": "這幅著名畫作的原來擁有者對於美術館專家們來說仍然是個未知數。"
+            },
+            {
+                "word": "produce",
+                "meaning": "v. 引起；產生",
+                "sentence1": "The creative advertising campaign will definitely produce great sales results for the new company",
+                "explanation1": "這場創意的廣告活動絕對會為這家新公司產生巨大的銷售成果。",
+                "sentence2": "Burning plastic materials will produce toxic gas that damages human health and our environment",
+                "explanation2": "燃燒塑膠材料會產生危害人體健康和我們環境的有毒氣體。",
+                "sentence3": "The unexpected test results produce deep anxiety among the high school students and teachers",
+                "explanation3": "這個出乎意料的測試結果在高中學生和老師之間引起了深深的焦慮。"
+            },
+            {
+                "word": "break",
+                "meaning": "n. 機會；突破（延伸學測義）",
+                "sentence1": "The young actor finally got his big break when a famous director offered him a role",
+                "explanation1": "當一位著名導演為這位年輕演員提供一個角色時他終於獲得了他的重大突破機會。",
+                "sentence2": "This scientific discovery represents a major break in the long war against cancer disease",
+                "explanation2": "這項科學發現代表了在對抗癌症疾病的長期戰爭中的一項重大突破。",
+                "sentence3": "We are looking for a lucky break that will help our tech startup survive this financial crisis",
+                "explanation3": "我們正在尋找一個幸運的突破契機這將幫助我們的科技新創公司度過這次財務危機。"
+            },
+            {
+                "word": "hard",
+                "meaning": "adj. 堅固的；嚴厲的",
+                "sentence1": "The ancient palace was built with hard stones that could withstand powerful earthquakes for centuries",
+                "explanation1": "這座古老的宮殿是用堅固的石頭建造的能夠抵禦數個世紀的強烈地震。",
+                "sentence2": "The strict judge handed down a hard punishment to the criminal to warn the public",
+                "explanation2": "這位嚴厲的法官對罪犯判處了嚴厲的懲罰以警告社會大眾。",
+                "sentence3": "Ice is simply water in a hard solid state due to the extremely low temperature",
+                "explanation3": "由於極低的溫度冰就只是處於堅固固體狀態的水。"
+            },
+            {
+                "word": "treat",
+                "meaning": "v. 款待；請客",
+                "sentence1": "My generous uncle decided to treat the whole family to a luxurious dinner last night",
+                "explanation1": "我大方的叔叔昨天晚上決定款待全家人吃一頓奢侈的晚餐。",
+                "sentence2": "I will treat you to a hot cup of milk tea if you help me fix this laptop problem",
+                "explanation2": "如果你幫我解決這個筆記型電腦的問題我就請客喝一杯熱奶茶。",
+                "sentence3": "To celebrate their victory the happy coach will treat all players to delicious ice cream",
+                "explanation3": "為了慶祝他們的勝利這位快樂的教練將請客所有球員吃美味的冰淇淋。"
+            },
+            {
+                "word": "share",
+                "meaning": 
